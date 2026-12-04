@@ -3,7 +3,7 @@
 Candidate Name: Rehaan Siddiq Shaik
 Institution & Roll Identifier: VIT-AP University | 23BCE8750
 GitHub Repository Link: https://github.com/rehaan1603/yubi-market-maker
-Target Commit Hash: b8ff7bcc5bcb9498a50dc548d0fc854739779cc8 (code-identical; later commit only records this hash)
+Target Commit Hash: bfca3938a5201c9284f76a4251520462282e8e0c (code-identical; later commit only records this hash)
 
 ## 1. Problem Definition
 Quote two-sided markets profitably while a fraction of counterparties know the true value (toxic flow) and the fair value jumps. Naive spread capture is wiped out by adverse selection; the agent must price it, skew for inventory, and stay within hard risk limits against unseen opponents.
@@ -50,6 +50,7 @@ Heuristics are tuned on a single-asset simulator; real markets need recalibratio
 ## 8. AI Assistance Audit Log
 Tools: Antigravity coding assistant (Claude).
 Flaw found: the first simulator triggered informed trades only when `|v − mid| > 1.5`. With lag 3 this almost never fired, so the naive fixed-spread baseline looked 40× better than the adaptive agent (PnL +14.8k vs +0.3k). Diagnosis: adverse cost ≈ 0 in the log, meaning no toxic flow actually occurred. Fix: informed traders trade when `v` is beyond the touch by ε (profitable pick-off), longer quote staleness, lower noise rate. After this the baseline correctly loses to adverse selection.
+
 
 
 
