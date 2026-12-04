@@ -40,21 +40,21 @@ class FixedSpreadMM:
 @dataclass
 class Params:
     max_inv: int = 50
-    base_half: float = 1.0
-    vol_mult: float = 0.8
-    tox_mult: float = 2.5
-    skew: float = 0.08          # ticks of reservation shift per unit inventory
+    base_half: float = 1.5
+    vol_mult: float = 1.5
+    tox_mult: float = 1.0
+    skew: float = 0.05          # ticks of reservation shift per unit inventory
     base_size: int = 6
     markout_h: int = 5          # steps until a fill is marked out
     ewma_vol: float = 0.05
     ewma_tox: float = 0.1
     ewma_mid: float = 0.5
-    pull_tox: float = 3.0       # toxicity (ticks) above which we pull quotes
-    pull_cooldown: int = 8
+    pull_tox: float = 2.0       # toxicity (ticks) above which we pull quotes
+    pull_cooldown: int = 15
     jump_z: float = 5.0
     imb_window: int = 20
-    flow_gain: float = 0.15     # ticks of fair-value shift per unit signed tape volume
-    flow_decay: float = 0.9
+    flow_gain: float = 0.5      # ticks of fair-value shift per unit signed tape volume
+    flow_decay: float = 0.8
 
 
 class AdaptiveMM:
@@ -130,5 +130,6 @@ class AdaptiveMM:
         # floor/ceil so rounding never tightens the spread
         import math
         return Quote(math.floor(bid), bid_qty, math.ceil(ask), ask_qty)
+
 
 
