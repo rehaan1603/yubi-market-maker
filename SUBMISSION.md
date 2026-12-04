@@ -58,3 +58,4 @@ Tool: Antigravity assistant (Claude). Flaws found in its earlier output during a
 3. Silent-fill leak: refreshed background quotes crossed stale agent quotes and filled them with no inventory/cash update (about 1,600 lots over 10 volatile episodes); all earlier PnL was affected. Found via a hostile-agent test.
 4. Breaker returned an empty quote, trapping inventory; markout due time was off by one step.
 Earlier benchmarks and the previous tuning (done under bug 1) are superseded. Hyper-parameters were not retuned after the fixes.
+
