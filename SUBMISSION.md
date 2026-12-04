@@ -2,7 +2,7 @@
 
 Candidate Name: Rehaan Siddiq Shaik
 Institution & Roll Identifier: VIT-AP University | 23BCE8750
-GitHub Repository Link: https://github.com/rehaan1603/yubi-challenge-mm
+GitHub Repository Link: https://github.com/rehaan1603/yubi-market-maker
 Target Commit Hash: [FILL IN after final commit]
 
 ## 1. Problem Definition
@@ -50,4 +50,5 @@ Heuristic parameters are tuned on a simulator; real markets need recalibration. 
 ## 8. AI Assistance Audit Log
 Tools: Antigravity coding assistant (Claude).
 Flaw found: the first simulator triggered informed trades only when `|v − mid| > 1.5`. With lag 3 this almost never fired, so the naive fixed-spread baseline looked 40× better than the adaptive agent (PnL +14.8k vs +0.3k). Diagnosis: adverse cost ≈ 0 in the log, meaning no toxic flow actually occurred. Fix: informed traders trade when `v` is beyond the touch by ε (profitable pick-off), longer quote staleness, lower noise rate. After this the baseline correctly loses to adverse selection. (A parameter grid, not the AI, selected final hyper-parameters.)
+
 
