@@ -6,6 +6,7 @@ tape and its own fills. Informed traders do see it, so they pick off stale quote
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Protocol
 
@@ -68,9 +69,12 @@ class Result:
     n_fills: int
     volume: int
     mtm_pnl_path: np.ndarray
-    spread_capture: float
-    adverse_cost: float
+    spread_capture: float   # sum of favourable per-fill edge (>= 0), quote currency
+    adverse_cost: float     # sum of unfavourable per-fill edge, as a POSITIVE cost (>= 0)
     inventory_breaches: int
+    edge_noise: float = 0.0     # signed edge vs. fair value on noise-flow fills
+    edge_informed: float = 0.0  # signed edge vs. fair value on informed-flow fills
+    final_fair: float = 0.0
     fills: List[tuple] = field(default_factory=list)
 
 
@@ -96,7 +100,7 @@ def run_episode(agent: Agent, regime: str = "calm", steps: int = 5000, seed: int
     inv_path = np.zeros(steps, dtype=np.int64)
     mtm = np.zeros(steps)
     n_fills = vol = breaches = 0
-    spread_cap = adverse = 0.0
+    spread_cap = adverse = edge_noise = edge_inf = 0.0
     fills_log = []
 
     for t in range(steps):
@@ -108,14 +112,17 @@ def run_episode(agent: Agent, regime: str = "calm", steps: int = 5000, seed: int
         ref = int(round(hist[-1 - bg_lag]))  # stale public reference
 
         # background liquidity: refreshed around a stale reference price
+        # The agent's stale quotes are pulled FIRST: otherwise a refreshed bg quote could cross and
+        # silently fill them, leaving inventory/cash un-updated (accounting leak).
+        book.cancel_owner(AGENT)
         book.cancel_owner("bg")
-        book.add_limit("bg", BUY, ref - bg_half_spread, bg_size)
-        book.add_limit("bg", SELL, ref + bg_half_spread, bg_size)
-        book.add_limit("bg", BUY, ref - bg_half_spread - 2, bg_size * 2)
-        book.add_limit("bg", SELL, ref + bg_half_spread + 2, bg_size * 2)
+        for side, px, qty in ((BUY, ref - bg_half_spread, bg_size), (SELL, ref + bg_half_spread, bg_size),
+                              (BUY, ref - bg_half_spread - 2, bg_size * 2),
+                              (SELL, ref + bg_half_spread + 2, bg_size * 2)):
+            _, bg_fills = book.add_limit("bg", side, px, qty)
+            assert not bg_fills, "background liquidity must never trade on refresh"
 
         # agent acts on the book that excludes its own resting orders
-        book.cancel_owner(AGENT)
         obs = Obs(t, book.best_bid(), book.best_ask(), last_px, tape, my_fills, inv, cash)
         q = agent.act(obs)
         tape, my_fills = [], []
@@ -131,6 +138,8 @@ def run_episode(agent: Agent, regime: str = "calm", steps: int = 5000, seed: int
                     px = book.best_ask() - 1
                 if side == SELL and book.best_bid() is not None and px <= book.best_bid():
                     px = book.best_bid() + 1
+                # non-integer prices are rounded AWAY from the touch (bid down / ask up)
+                px = math.floor(px) if side == BUY else math.ceil(px)
                 book.add_limit(AGENT, side, int(px), int(qty))
 
         # arrivals
@@ -155,11 +164,17 @@ def run_episode(agent: Agent, regime: str = "calm", steps: int = 5000, seed: int
                     n_fills += 1
                     vol += f.qty
                     my_fills.append(f)
-                    edge = f.side * (f.price - v) * f.qty  # +: agent sold above / bought below fair
-                    if kind == "informed":
-                        adverse += edge
-                    else:
+                    # signed execution edge vs. the latent fair value at fill time, maker view:
+                    # >0 we sold above / bought below fair; <0 we sold below / bought above fair.
+                    edge = f.side * (f.price - v) * f.qty
+                    if edge >= 0:
                         spread_cap += edge
+                    else:
+                        adverse += -edge
+                    if kind == "informed":
+                        edge_inf += edge
+                    else:
+                        edge_noise += edge
                     fills_log.append((t, f.side, f.price, f.qty, kind))
         if abs(inv) > max_inv:
             breaches += 1
@@ -167,6 +182,9 @@ def run_episode(agent: Agent, regime: str = "calm", steps: int = 5000, seed: int
         mtm[t] = cash + inv * v
 
     return Result(float(mtm[-1]), inv_path, int(np.abs(inv_path).max()), n_fills, vol, mtm,
-                  spread_cap, adverse, breaches, fills_log)
+                  spread_cap, adverse, breaches, edge_noise, edge_inf, float(v), fills_log)
+
+
+
 
 
