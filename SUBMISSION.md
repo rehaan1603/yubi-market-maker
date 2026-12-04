@@ -14,7 +14,7 @@ Quote two-sided markets profitably while a fraction of counterparties know the t
 3. It quotes bid/ask: `reservation ± half-spread`, with size shrinking toward the inventory limit.
 4. On extreme toxicity it pulls quotes for a cooldown (circuit breaker).
 
-Trade-offs: wider spreads lower toxic losses but also fill rate (we accept ~5× fewer fills than the baseline for far lower drawdown). EWMA/heuristics over RL: deterministic, debuggable, no overfit to one simulator.
+Trade-offs: wider, flow-aware quotes lower toxic losses but reduce fill rate in calm markets (129 vs 52 fills is not a given; the baseline simply mis-prices and is picked off). EWMA/heuristics over RL: deterministic, debuggable, no overfit to one simulator.
 
 ## 3. User Interface
 CLI table (regime × agent: PnL mean/p5, Sharpe, drawdown, max inventory, fills, spread capture, adverse cost) plus `results/benchmark.json`.
