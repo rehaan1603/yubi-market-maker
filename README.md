@@ -5,7 +5,7 @@
 make run            # pytest invariants + 4-regime benchmark vs. baseline
 make docker         # same, inside pinned container
 ```
-No-make: `set PYTHONPATH=src` then `python -m pytest -q` and `python -m mm.run --seeds 10`.
+No-make (Windows PowerShell): `pip install -r requirements.txt; $env:PYTHONPATH='src'` then `python -m pytest -q` and `python -m mm.run --seeds 10`.
 Dependencies pinned in `requirements.txt` (numpy 2.5.3, pytest 9.1.1), Python 3.12.10.
 
 ## Architecture
@@ -24,3 +24,4 @@ simulator.run_episode ──► OrderBook (price-time priority, integer ticks, s
 - `tests/test_all.py` – invariants (see SUBMISSION.md §5).
 
 The agent plugs into any venue that supplies `Obs` and accepts `Quote`; it never reads latent value.
+
