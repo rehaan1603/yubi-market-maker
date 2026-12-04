@@ -3,7 +3,7 @@
 Candidate Name: Rehaan Siddiq Shaik
 Institution & Roll Identifier: VIT-AP University | 23BCE8750
 GitHub Repository Link: https://github.com/rehaan1603/yubi-market-maker
-Target Commit Hash: PENDING – set to the final approved commit SHA before submission
+Target Commit Hash: 8028823b8f6d502c1204accd84cd517d9a1af5b9 (code-identical; the following commit only records this hash)
 
 ## 1. Problem Definition
 Quote two-sided markets profitably while some counterparties know the true value (toxic flow) and the fair value jumps. Naive spread capture is erased by adverse selection, so the agent must price it, skew for inventory, and obey hard risk limits against unseen opponents.
