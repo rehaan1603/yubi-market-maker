@@ -1,0 +1,9 @@
+﻿train score default: 305 | best: 314
+cand44 valid score 182 {'calm': 101, 'volatile': 60, 'toxic': 276, 'regime_switch': 171}
+cand12 valid score 196 {'calm': 103, 'volatile': 73, 'toxic': 241, 'regime_switch': 218}
+DEFAULT valid score 153 {'calm': 75, 'volatile': 60, 'toxic': 190, 'regime_switch': 170}
+cand14 valid score 182 {'calm': 134, 'volatile': 128, 'toxic': 86, 'regime_switch': 209}
+cand8 valid score 166 {'calm': 125, 'volatile': 60, 'toxic': 141, 'regime_switch': 218}
+best candidate vs default (mean diff, s.e.): [('calm', 29, 20), ('volatile', 13, 74), ('toxic', 52, 81), ('regime_switch', 48, 45)]
+candidate params: {'max_inv': 50, 'base_half': 0.5, 'vol_mult': 2.5, 'tox_mult': 2.5, 'skew': 0.05, 'base_size': 6, 'markout_h': 12, 'ewma_vol': 0.05, 'ewma_tox': 0.1, 'ewma_mid': 0.5, 'tox_decay': 0.97, 'pull_tox': 2.0, 'pull_cooldown': 8, 'pull_widen': 1.5, 'jump_z': 4.0, 'imb_window': 20, 'flow_gain': 0.5, 'flow_decay': 0.8}
+DECISION: KEEP DEFAULTS (no robust out-of-sample gain)

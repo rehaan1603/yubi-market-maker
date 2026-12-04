@@ -22,7 +22,7 @@ CLI table and `results/benchmark.{json,md}`.
 ## 4. System Architecture & Technical Approach
 Model: `v_t = v_{t-1} + N(0,σ²) + jump`; informed traders hit the touch when `v` is beyond it by ε; background quotes lag `v` by 8 steps.
 Sign convention: `Fill.side` is the taker side; maker markout = `side·(px − mid_later)`, positive favourable. Toxicity τ = EWMA of `max(0, −markout)` measured `markout_h=5` steps after each fill.
-Quote: `r = fair + κ·flow − γ·q`; `half = h₀ + a·σ̂ + b·τ + c·|imbalance|`. Jump z-score >5 raises τ. Heap book (price-time priority, lazy cancel), integer ticks. ~53k steps/s in Docker, ~60k native (median of 3).
+Quote: `r = fair + κ·flow − γ·q`; `half = h₀ + a·σ̂ + b·τ + c·|imbalance|`. Jump z-score >5 raises τ. Heap book (price-time priority, lazy cancel), integer ticks. ~53–56k steps/s (Docker and native, median of 3).
 Edge accounting: per fill `side·(px−v)·qty`; favourable → `spread_capture`, unfavourable → `adverse_cost` (positive).
 
 ## 5. Invariants, Concurrency & Edge Conditions
